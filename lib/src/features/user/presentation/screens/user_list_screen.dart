@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_assignment/src/app/routes/app_routes.dart';
 import 'package:flutter_assignment/src/core/theme/app_colors.dart';
 import 'package:flutter_assignment/src/core/utils/app_responsive.dart';
+import 'package:flutter_assignment/src/core/widgets/app_shimmer.dart';
 import 'package:flutter_assignment/src/features/user/domain/entities/app_user.dart';
 import 'package:flutter_assignment/src/features/user/presentation/providers/user_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,9 +47,13 @@ class UserListScreen extends ConsumerWidget {
                 return InkWell(
                   splashColor: const Color(0x11000000),
                   highlightColor: Colors.transparent,
-                  onTap: () => Get.toNamed(AppRoutes.userDetail, arguments: user),
+                  onTap: () =>
+                      Get.toNamed(AppRoutes.userDetail, arguments: user),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: rs.w(16), vertical: rs.h(10)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: rs.w(16),
+                      vertical: rs.h(10),
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
@@ -96,7 +101,11 @@ class UserListScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.call,size: rs.h(12),color: Colors.grey,),
+                                  Icon(
+                                    Icons.call,
+                                    size: rs.h(12),
+                                    color: Colors.grey,
+                                  ),
                                   SizedBox(width: rs.h(3)),
                                   Text(
                                     user.phone,
@@ -125,7 +134,10 @@ class UserListScreen extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Text('Failed to load users.\n$error', textAlign: TextAlign.center),
+                Text(
+                  'Failed to load users.\n$error',
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => ref.refresh(usersProvider),
@@ -135,7 +147,7 @@ class UserListScreen extends ConsumerWidget {
             ),
           ),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const UserListShimmer(),
       ),
     );
   }

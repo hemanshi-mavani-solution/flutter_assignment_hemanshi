@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_assignment/src/app/routes/app_routes.dart';
 import 'package:flutter_assignment/src/core/theme/app_colors.dart';
 import 'package:flutter_assignment/src/core/utils/app_responsive.dart';
+import 'package:flutter_assignment/src/core/widgets/app_shimmer.dart';
 import 'package:flutter_assignment/src/features/cart/domain/entities/cart_item.dart';
 import 'package:flutter_assignment/src/features/cart/presentation/providers/cart_provider.dart';
 import 'package:flutter_assignment/src/features/product/domain/entities/product.dart';
@@ -54,28 +55,37 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
 
           final List<String> categories = <String>[
             'All',
-            ...products.map((Product product) => _capitalize(product.category)).toSet().toList()
+            ...products
+                .map((Product product) => _capitalize(product.category))
+                .toSet()
+                .toList()
               ..sort(),
           ];
 
           final String query = _searchController.text.trim().toLowerCase();
-          final List<Product> filteredProducts = products.where((Product product) {
-            final bool categoryMatches = _selectedCategory == 'All' ||
-                _capitalize(product.category) == _selectedCategory;
-            final bool searchMatches = query.isEmpty ||
-                product.title.toLowerCase().contains(query) ||
-                product.brand.toLowerCase().contains(query);
-            return categoryMatches && searchMatches;
-          }).toList()
-            ..sort(
-              (Product a, Product b) => b.rating.compareTo(a.rating),
-            );
+          final List<Product> filteredProducts =
+              products.where((Product product) {
+                  final bool categoryMatches =
+                      _selectedCategory == 'All' ||
+                      _capitalize(product.category) == _selectedCategory;
+                  final bool searchMatches =
+                      query.isEmpty ||
+                      product.title.toLowerCase().contains(query) ||
+                      product.brand.toLowerCase().contains(query);
+                  return categoryMatches && searchMatches;
+                }).toList()
+                ..sort((Product a, Product b) => b.rating.compareTo(a.rating));
 
           return RefreshIndicator(
             onRefresh: () async => ref.refresh(productsProvider.future),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(rs.w(16), rs.h(8), rs.w(16), rs.h(8)),
+              padding: EdgeInsets.fromLTRB(
+                rs.w(16),
+                rs.h(8),
+                rs.w(16),
+                rs.h(8),
+              ),
               children: <Widget>[
                 Row(
                   children: <Widget>[
@@ -91,9 +101,14 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                             hintText: 'Search products',
-                            prefixIcon: Icon(Icons.search_rounded, size: rs.r(20)),
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              size: rs.r(20),
+                            ),
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(vertical: rs.h(11)),
+                            contentPadding: EdgeInsets.symmetric(
+                              vertical: rs.h(11),
+                            ),
                           ),
                         ),
                       ),
@@ -109,11 +124,14 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                       final String category = categories[index];
                       final bool selected = category == _selectedCategory;
                       return GestureDetector(
-                        onTap: () => setState(() => _selectedCategory = category),
+                        onTap: () =>
+                            setState(() => _selectedCategory = category),
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: rs.w(12)),
                           decoration: BoxDecoration(
-                            color: selected ? AppColors.primary : const Color(0xFFEFEFF4),
+                            color: selected
+                                ? AppColors.primary
+                                : const Color(0xFFEFEFF4),
                             borderRadius: BorderRadius.circular(rs.r(14)),
                           ),
                           alignment: Alignment.center,
@@ -121,14 +139,19 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                             category,
                             style: TextStyle(
                               fontSize: rs.sp(12),
-                              color: selected ? Colors.white : const Color(0xFF626170),
-                              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                              color: selected
+                                  ? Colors.white
+                                  : const Color(0xFF626170),
+                              fontWeight: selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
                             ),
                           ),
                         ),
                       );
                     },
-                    separatorBuilder: (BuildContext context, int index) => SizedBox(width: rs.w(8)),
+                    separatorBuilder: (BuildContext context, int index) =>
+                        SizedBox(width: rs.w(8)),
                     itemCount: categories.length,
                   ),
                 ),
@@ -152,121 +175,131 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                     padding: EdgeInsets.only(top: 80),
                     child: Center(child: Text('No matching products found')),
                   ),
-                ...filteredProducts.map(
-                  (Product product) {
-                    final int quantity = cartItems
-                        .where((CartItem item) => item.product.id == product.id)
-                        .fold<int>(0, (int sum, CartItem item) => sum + item.quantity);
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: rs.h(10)),
-                      child: Material(
-                        color: Colors.white,
+                ...filteredProducts.map((Product product) {
+                  final int quantity = cartItems
+                      .where((CartItem item) => item.product.id == product.id)
+                      .fold<int>(
+                        0,
+                        (int sum, CartItem item) => sum + item.quantity,
+                      );
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: rs.h(10)),
+                    child: Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(rs.r(14)),
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(rs.r(14)),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(rs.r(14)),
-                          onTap: () => Get.toNamed(
-                            AppRoutes.productDetail,
-                            arguments: product.id,
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.all(rs.r(10)),
-                            child: Row(
-                              children: <Widget>[
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(rs.r(10)),
-                                  child: Image.network(
-                                    product.thumbnail,
-                                    width: rs.w(60),
-                                    height: rs.w(60),
-                                    fit: BoxFit.cover,
-                                  ),
+                        onTap: () => Get.toNamed(
+                          AppRoutes.productDetail,
+                          arguments: product.id,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(rs.r(10)),
+                          child: Row(
+                            children: <Widget>[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(rs.r(10)),
+                                child: Image.network(
+                                  product.thumbnail,
+                                  width: rs.w(60),
+                                  height: rs.w(60),
+                                  fit: BoxFit.cover,
                                 ),
-                                SizedBox(width: rs.w(10)),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        product.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: rs.sp(14),
-                                          fontWeight: FontWeight.w600,
-                                          color: Color(0xFF1F1F28),
-                                        ),
-                                      ),
-                                      SizedBox(height: rs.h(3)),
-                                      Text(
-                                        '${product.brand} • ${_capitalize(product.category)}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: rs.sp(12),
-                                          color: Color(0xFF8B8797),
-                                        ),
-                                      ),
-                                      SizedBox(height: rs.h(3)),
-                                      Row(
-                                        children: <Widget>[
-                                          Icon(
-                                            Icons.star_rounded,
-                                            color: Color(0xFFF7B24D),
-                                            size: rs.r(14),
-                                          ),
-                                          SizedBox(width: rs.w(2)),
-                                          Text(
-                                            '${product.rating} • ${_reviewLabel(product.id)}',
-                                            style: TextStyle(
-                                              fontSize: rs.sp(11),
-                                              color: Color(0xFF8B8797),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(width: rs.w(8)),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
+                              ),
+                              SizedBox(width: rs.w(10)),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      '\$${product.price}',
+                                      product.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: rs.sp(18),
-                                        fontWeight: FontWeight.w700,
+                                        fontSize: rs.sp(14),
+                                        fontWeight: FontWeight.w600,
                                         color: Color(0xFF1F1F28),
                                       ),
                                     ),
-                                    SizedBox(height: rs.h(8)),
-                                    SizedBox(
-                                      height: rs.h(32),
-                                      child: ElevatedButton(
-                                        onPressed: () =>
-                                            ref.read(cartProvider.notifier).addToCart(product),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.primary,
-                                          foregroundColor: Colors.white,
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(rs.r(12)),
-                                          ),
-                                          padding: EdgeInsets.symmetric(horizontal: rs.w(14)),
-                                        ),
-                                        child: Text(quantity > 0 ? '+ Add ($quantity)' : '+ Add'),
+                                    SizedBox(height: rs.h(3)),
+                                    Text(
+                                      '${product.brand} • ${_capitalize(product.category)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: rs.sp(12),
+                                        color: Color(0xFF8B8797),
                                       ),
+                                    ),
+                                    SizedBox(height: rs.h(3)),
+                                    Row(
+                                      children: <Widget>[
+                                        Icon(
+                                          Icons.star_rounded,
+                                          color: Color(0xFFF7B24D),
+                                          size: rs.r(14),
+                                        ),
+                                        SizedBox(width: rs.w(2)),
+                                        Text(
+                                          '${product.rating} • ${_reviewLabel(product.id)}',
+                                          style: TextStyle(
+                                            fontSize: rs.sp(11),
+                                            color: Color(0xFF8B8797),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              SizedBox(width: rs.w(8)),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: <Widget>[
+                                  Text(
+                                    '\$${product.price}',
+                                    style: TextStyle(
+                                      fontSize: rs.sp(18),
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF1F1F28),
+                                    ),
+                                  ),
+                                  SizedBox(height: rs.h(8)),
+                                  SizedBox(
+                                    height: rs.h(32),
+                                    child: ElevatedButton(
+                                      onPressed: () => ref
+                                          .read(cartProvider.notifier)
+                                          .addToCart(product),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            rs.r(12),
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: rs.w(14),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        quantity > 0
+                                            ? '+ Add ($quantity)'
+                                            : '+ Add',
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                }),
               ],
             ),
           );
@@ -290,7 +323,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
             ),
           ),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ProductListShimmer(),
       ),
     );
   }

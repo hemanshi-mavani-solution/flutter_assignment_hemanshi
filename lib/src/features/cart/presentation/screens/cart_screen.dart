@@ -254,7 +254,7 @@ class _EmptyCartView extends StatelessWidget {
             Text(
               'Your Cart is Empty',
               style: TextStyle(
-                fontSize: rs.sp(36),
+                fontSize: rs.sp(30),
                 fontWeight: FontWeight.w700,
                 color: const Color(0xFF20232C),
               ),

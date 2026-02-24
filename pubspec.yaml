@@ -38,6 +38,8 @@ dependencies:
   flutter_riverpod: ^2.6.1
   get: ^4.7.2
   connectivity_plus: ^6.1.4
+  shimmer: ^3.0.0
+  google_fonts:
 
 dev_dependencies:
   flutter_test:

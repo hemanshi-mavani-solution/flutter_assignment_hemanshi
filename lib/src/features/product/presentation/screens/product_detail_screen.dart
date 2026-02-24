@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_assignment/src/core/utils/app_responsive.dart';
+import 'package:flutter_assignment/src/core/widgets/app_shimmer.dart';
 import 'package:flutter_assignment/src/features/cart/domain/entities/cart_item.dart';
 import 'package:flutter_assignment/src/features/cart/presentation/providers/cart_provider.dart';
 import 'package:flutter_assignment/src/features/product/domain/entities/product.dart';
@@ -15,12 +16,12 @@ class ProductDetailScreen extends ConsumerWidget {
     final AppResponsive rs = AppResponsive(context);
     final Object? arg = Get.arguments;
     if (arg is! int) {
-      return const Scaffold(
-        body: Center(child: Text('Invalid product id.')),
-      );
+      return const Scaffold(body: Center(child: Text('Invalid product id.')));
     }
 
-    final AsyncValue<Product> productState = ref.watch(productDetailProvider(arg));
+    final AsyncValue<Product> productState = ref.watch(
+      productDetailProvider(arg),
+    );
     final List<CartItem> cartItems = ref.watch(cartProvider);
 
     return Scaffold(
@@ -60,7 +61,9 @@ class ProductDetailScreen extends ConsumerWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(rs.r(8)),
                     child: Image.network(
-                      product.images.isNotEmpty ? product.images.first : product.thumbnail,
+                      product.images.isNotEmpty
+                          ? product.images.first
+                          : product.thumbnail,
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -87,15 +90,28 @@ class ProductDetailScreen extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: rs.h(14)),
-              Text('Category: ${_titleCase(product.category)}', style: TextStyle(fontSize: rs.sp(13))),
+              Text(
+                'Category: ${_titleCase(product.category)}',
+                style: TextStyle(fontSize: rs.sp(13)),
+              ),
               SizedBox(height: rs.h(2)),
-              Text('Brand: ${product.brand}', style: TextStyle(fontSize: rs.sp(13))),
+              Text(
+                'Brand: ${product.brand}',
+                style: TextStyle(fontSize: rs.sp(13)),
+              ),
               SizedBox(height: rs.h(2)),
               Row(
                 children: <Widget>[
-                  Text('Rating: ${product.rating}', style: TextStyle(fontSize: rs.sp(13))),
+                  Text(
+                    'Rating: ${product.rating}',
+                    style: TextStyle(fontSize: rs.sp(13)),
+                  ),
                   SizedBox(width: rs.w(2)),
-                  Icon(Icons.star_rounded, color: const Color(0xFFF4B24B), size: rs.r(15)),
+                  Icon(
+                    Icons.star_rounded,
+                    color: const Color(0xFFF4B24B),
+                    size: rs.r(15),
+                  ),
                 ],
               ),
               SizedBox(height: rs.h(14)),
@@ -112,15 +128,21 @@ class ProductDetailScreen extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: () => ref.read(cartProvider.notifier).addToCart(product),
-                      icon: Icon(Icons.add_shopping_cart_outlined, size: rs.r(18)),
+                      onPressed: () =>
+                          ref.read(cartProvider.notifier).addToCart(product),
+                      icon: Icon(
+                        Icons.add_shopping_cart_outlined,
+                        size: rs.r(18),
+                      ),
                       label: const Text('Add to cart'),
                       style: ElevatedButton.styleFrom(
                         elevation: 0,
                         minimumSize: Size.fromHeight(rs.h(44)),
                         backgroundColor: const Color(0xFFEFF4F2),
                         foregroundColor: const Color(0xFF1A202C),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rs.r(10))),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(rs.r(10)),
+                        ),
                       ),
                     ),
                   ),
@@ -128,15 +150,22 @@ class ProductDetailScreen extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: quantity > 0
-                          ? () => ref.read(cartProvider.notifier).removeFromCart(product.id)
+                          ? () => ref
+                                .read(cartProvider.notifier)
+                                .removeFromCart(product.id)
                           : null,
-                      icon: Icon(Icons.remove_shopping_cart_outlined, size: rs.r(18)),
+                      icon: Icon(
+                        Icons.remove_shopping_cart_outlined,
+                        size: rs.r(18),
+                      ),
                       label: Text('Remove ($quantity)'),
                       style: OutlinedButton.styleFrom(
                         minimumSize: Size.fromHeight(rs.h(44)),
                         foregroundColor: const Color(0xFF1A202C),
                         side: const BorderSide(color: Color(0xFFE2E1E8)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rs.r(10))),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(rs.r(10)),
+                        ),
                       ),
                     ),
                   ),
@@ -151,7 +180,10 @@ class ProductDetailScreen extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Text('Failed to load product.\n$error', textAlign: TextAlign.center),
+                Text(
+                  'Failed to load product.\n$error',
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => ref.invalidate(productDetailProvider(arg)),
@@ -161,7 +193,7 @@ class ProductDetailScreen extends ConsumerWidget {
             ),
           ),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ProductDetailShimmer(),
       ),
     );
   }
